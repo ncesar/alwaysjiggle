@@ -77,6 +77,26 @@ You should not need to find the pane yourself or use the **+** button.
 The app shows a warning banner whenever the permission is missing, and the menu bar
 icon turns ⚠️.
 
+### macOS 27.3 and later
+
+macOS 27.3 moved this permission. The Accessibility list is now only for assistive
+apps and you can't add AlwaysJiggle to it. If you granted access before updating to
+27.3, it still works and you don't need to do anything. On a new install:
+
+1. Open **System Settings → Privacy & Security → System & App Protection Override**
+   (the **Open Privacy Settings** link in the app's warning banner goes straight there)
+2. Click **+** and select AlwaysJiggle. It is usually under **Recently Requested**
+3. Choose **Override System Protections**, not **Choose Apps**. AlwaysJiggle posts
+   input to the whole system rather than to one app, so per-app access doesn't cover it
+4. Click OK on each warning, then **Allow System & App Protection Override**
+
+If AlwaysJiggle is already in the list because you picked **Choose Apps** earlier,
+select it, remove it with **−**, and add it again as above.
+
+The banner and the ⚠️ icon clear within a few seconds of granting access. While
+AlwaysJiggle is running, macOS shows an indicator in the menu bar that an app is
+using the keyboard and mouse. That is expected.
+
 ### Updating from v1.1.3 or earlier — one-time extra step
 
 **Upgrading to v1.1.4 drops your Accessibility permission once.** Before v1.1.4 each

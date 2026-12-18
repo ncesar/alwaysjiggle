@@ -20,6 +20,15 @@ let caffeinateProcess: ChildProcess | null = null;
 export interface Health {
   helper: helper.HelperStatus;
   accessibilityGranted: boolean;
+  usesProtectionOverride: boolean;
+}
+
+// macOS 27.3 moved event-posting apps out of the Accessibility list (now
+// assistive tech only, no manual adds) into "System & App Protection Override",
+// where the user must add the app with + and pick "Override System Protections".
+export function usesProtectionOverride(): boolean {
+  const [major, minor] = process.getSystemVersion().split('.').map(Number);
+  return major > 27 || (major === 27 && minor >= 3);
 }
 
 export function getHealth(): Health {
@@ -29,6 +38,7 @@ export function getHealth(): Health {
     // Every mode posts HID events now — warping the cursor moves it but does not
     // reset the idle timer, so it never kept a status green. All modes need this.
     accessibilityGranted: canPostEvents,
+    usesProtectionOverride: usesProtectionOverride(),
   };
 }
 

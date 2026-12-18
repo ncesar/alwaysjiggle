@@ -3,7 +3,7 @@ import { AppSettings, SettingsPatch } from './types';
 
 export interface ElectronAPI {
   getVersion: () => Promise<string>;
-  getHealth: () => Promise<{ helper: 'ok' | 'missing' | 'error'; accessibilityGranted: boolean }>;
+  getHealth: () => Promise<{ helper: 'ok' | 'missing' | 'error'; accessibilityGranted: boolean; usesProtectionOverride: boolean }>;
   getState: () => Promise<AppSettings>;
   setState: (patch: SettingsPatch) => Promise<AppSettings>;
   pauseUntil: (untilMs: number) => Promise<AppSettings>;
@@ -25,7 +25,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getVersion: (): Promise<string> =>
     ipcRenderer.invoke('get-version'),
 
-  getHealth: (): Promise<{ helper: 'ok' | 'missing' | 'error'; accessibilityGranted: boolean }> =>
+  getHealth: (): Promise<{ helper: 'ok' | 'missing' | 'error'; accessibilityGranted: boolean; usesProtectionOverride: boolean }> =>
     ipcRenderer.invoke('get-health'),
 
   getState: (): Promise<AppSettings> =>

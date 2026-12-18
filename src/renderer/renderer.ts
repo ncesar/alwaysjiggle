@@ -146,7 +146,7 @@ function stopCountdown(): void {
 
 type Health = Awaited<ReturnType<typeof window.electronAPI.getHealth>>;
 
-let health: Health = { helper: 'ok', accessibilityGranted: true };
+let health: Health = { helper: 'ok', accessibilityGranted: true, usesProtectionOverride: false };
 
 async function refreshHealth(): Promise<void> {
   // Never let a health failure take down the popup — a stale banner is far
@@ -177,7 +177,9 @@ function renderHealthBanner(): void {
 
   // Every mode posts HID events to reset the idle timer, so all need Accessibility.
   if (!health.accessibilityGranted) {
-    text.innerHTML = '⚠️ Accessibility permission required — without it AlwaysJiggle cannot keep your status active.';
+    text.innerHTML = health.usesProtectionOverride
+      ? '⚠️ Permission required. In Privacy &amp; Security → System &amp; App Protection Override, click <b>+</b>, add AlwaysJiggle and choose <b>Override System Protections</b>. If it is already listed, remove it with <b>−</b> and add it again.'
+      : '⚠️ Accessibility permission required — without it AlwaysJiggle cannot keep your status active.';
     banner.style.display = 'block';
     link.style.display = 'inline';
     return;

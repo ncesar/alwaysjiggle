@@ -285,7 +285,11 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('open-accessibility-settings', () => {
-    shell.openExternal('x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility');
+    // The legacy pane ID, not com.apple.settings.PrivacySecurity.extension: that
+    // form does nothing on 27.3, while this anchor follows the permission there
+    // (Accessibility on ≤26, Device Control and Data Access on 27.0–27.2,
+    // System & App Protection Override on 27.3+).
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility');
   });
 
   ipcMain.on('resize-window', (_event, height: number) => {
