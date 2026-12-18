@@ -8,6 +8,9 @@ import * as updater from './updater';
 
 let tray: Tray | null = null;
 let popupWindow: BrowserWindow | null = null;
+// Version whose update badge the user has already seen by opening the popup,
+// which shows the update banner. In memory only, so a relaunch shows it once more.
+let seenUpdateVersion: string | null = null;
 
 function getStatusGlyph(): string {
   // Checked first, ahead of ⏸: a fresh install defaults to enabled=false, so a
@@ -36,9 +39,13 @@ function getStatusGlyph(): string {
 
 // The status glyph is a chain of mutually exclusive states, so an available
 // update is appended rather than replacing one — the user must not lose sight of
-// ⚠️ or ⏸ just because a release landed.
+// ⚠️ or ⏸ just because a release landed. It is a quiet yellow dot (setTitle
+// renders ANSI colors on macOS), and it clears once the popup has been opened:
+// from then on the popup banner and tooltip carry it.
 function getTrayTitle(): string {
-  return getStatusGlyph() + (updater.hasUpdate() ? '‼️' : '');
+  const info = updater.getUpdateInfo();
+  const showBadge = info?.hasUpdate === true && info.latestVersion !== seenUpdateVersion;
+  return getStatusGlyph() + (showBadge ? '\x1b[33m●\x1b[0m' : '');
 }
 
 function getTrayTooltip(): string {
@@ -89,6 +96,12 @@ function showPopup(): void {
 
   popupWindow.setPosition(x, y);
   popupWindow.show();
+
+  const info = updater.getUpdateInfo();
+  if (info?.hasUpdate && info.latestVersion !== seenUpdateVersion) {
+    seenUpdateVersion = info.latestVersion;
+    updateTrayIcon();
+  }
   popupWindow.focus();
 
   // Register Escape to close while popup is visible
@@ -125,7 +138,7 @@ export function init(): void {
 export function updateTrayIcon(): void {
   if (!tray) return;
   tray.setTitle(getTrayTitle());
-  // The ‼️ badge on its own does not say what is new; the tooltip does.
+  // The ● badge on its own does not say what is new; the tooltip does.
   tray.setToolTip(getTrayTooltip());
 }
 
