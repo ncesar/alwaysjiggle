@@ -2,7 +2,7 @@ name: Release on version bump
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/issue-3-choose-apps]
 
 jobs:
   release:
@@ -97,6 +97,7 @@ jobs:
           gh release create "v$VERSION" \
             --title "v$VERSION" \
             --generate-notes \
+            --target "$GITHUB_SHA" \
             $PRERELEASE \
             "$DMG"
         env:

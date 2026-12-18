@@ -18,6 +18,15 @@ let EXIT_NO_ACCESS: Int32 = 2
 // "worked" from "was ignored". This must run in the HELPER's code identity: the
 // Electron main process is signed separately and may be trusted when we are not.
 func requirePostAccess() {
+    // Issue #3 experiment: on macOS 27.3 "Choose Apps" grants per-target posting
+    // while the preflight stays false. Opt-in only, by launching the app from a
+    // shell with this set; it is untested whether such events reset the idle timer.
+    if ProcessInfo.processInfo.environment["ALWAYSJIGGLE_IGNORE_PREFLIGHT"] == "1" {
+        if !CGPreflightPostEventAccess() {
+            fputs("Accessibility preflight denied, posting anyway (ALWAYSJIGGLE_IGNORE_PREFLIGHT=1)\n", stderr)
+        }
+        return
+    }
     guard CGPreflightPostEventAccess() else {
         fputs("Accessibility permission denied\n", stderr)
         exit(EXIT_NO_ACCESS)
